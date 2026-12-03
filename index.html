@@ -118,7 +118,7 @@ let lastCount = null;
 async function updateSubscribers() {
     try {
         const response = await fetch(
-            "./subscribers.json?t=" + Date.now(),
+            "https://raw.githubusercontent.com/nawin91604-bot/monowarrior-sub-goal/main/subscribers.json?t=" + Date.now(),
             { cache: "no-store" }
         );
 

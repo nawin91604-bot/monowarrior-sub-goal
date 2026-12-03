@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONOWARRIOR Subscriber Goal</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 15px;
+    background: transparent;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+.widget {
+    width: 100%;
+    max-width: 1000px;
+    margin: auto;
+    padding: 24px;
+    background: rgba(3, 8, 20, 0.85);
+    border: 2px solid transparent;
+    border-radius: 18px;
+    background-image:
+        linear-gradient(#050b18, #050b18),
+        linear-gradient(90deg, #ff003c, #008cff);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+}
+
+.heading {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+#percentage {
+    color: #00d9ff;
+}
+
+.track {
+    width: 100%;
+    height: 16px;
+    background: #253044;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(
+        90deg, #ff003c, #983cff, #00c8ff
+    );
+    border-radius: 20px;
+    transition: width 1s ease;
+}
+
+.remaining {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 15px;
+    letter-spacing: 1px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="widget">
+
+    <div class="heading">
+        ROAD TO 500 SUBS
+    </div>
+
+    <div class="stats">
+        <span id="count">346 / 500</span>
+        <span id="percentage">69.2%</span>
+    </div>
+
+    <div class="track">
+        <div id="progress"></div>
+    </div>
+
+    <div class="remaining" id="remaining">
+        154 SUBSCRIBERS TO GO
+    </div>
+
+</div>
+
+<script>
+const goal = 500;
+
+function updateGoal(subscribers) {
+    const percent = (subscribers / goal) * 100;
+
+    document.getElementById("count").textContent =
+        subscribers + " / " + goal;
+
+    document.getElementById("percentage").textContent =
+        percent.toFixed(1) + "%";
+
+    document.getElementById("progress").style.width =
+        Math.min(percent, 100) + "%";
+
+    document.getElementById("remaining").textContent =
+        subscribers >= goal
+        ? "GOAL ACHIEVED!"
+        : (goal - subscribers) + " SUBSCRIBERS TO GO";
+}
+
+updateGoal(346);
+</script>
+
+</body>
+</html>

@@ -11,123 +11,165 @@
     box-sizing: border-box;
 }
 
-body {
+html, body {
     margin: 0;
-    padding: 15px;
+    padding: 0;
     background: transparent;
-    font-family: Arial, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
     color: white;
 }
 
-.widget {
-    width: 100%;
-    max-width: 1000px;
-    margin: auto;
-    padding: 24px;
-    background: rgba(3, 8, 20, 0.85);
-    border: 2px solid transparent;
-    border-radius: 18px;
-    background-image:
-        linear-gradient(#050b18, #050b18),
-        linear-gradient(90deg, #ff003c, #008cff);
-    background-origin: border-box;
-    background-clip: padding-box, border-box;
+body {
+    display: flex;
+    justify-content: center;
+    padding: 10px;
 }
 
-.heading {
+.goal-container {
+    width: 100%;
+    max-width: 1000px;
+    padding: 20px 25px;
+    border: 2px solid transparent;
+    border-radius: 18px;
+    background:
+        linear-gradient(#080c17, #080c17) padding-box,
+        linear-gradient(90deg, #ff173d, #873cff, #00cfff) border-box;
+}
+
+.title {
     text-align: center;
-    font-size: 28px;
+    font-size: clamp(18px, 3vw, 28px);
     font-weight: 900;
     letter-spacing: 2px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
 
 .stats {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 30px;
+    font-size: clamp(20px, 4vw, 30px);
     font-weight: bold;
     margin-bottom: 12px;
 }
 
-#percentage {
-    color: #00d9ff;
+.percentage {
+    color: #60dfff;
 }
 
-.track {
+.progress-track {
     width: 100%;
     height: 16px;
-    background: #253044;
+    background: #252e40;
     border-radius: 20px;
     overflow: hidden;
 }
 
-#progress {
-    height: 100%;
+.progress-fill {
     width: 0%;
-    background: linear-gradient(
-        90deg, #ff003c, #983cff, #00c8ff
-    );
+    height: 100%;
     border-radius: 20px;
-    transition: width 1s ease;
+    background: linear-gradient(
+        90deg,
+        #ff173d,
+        #9333ff,
+        #00cfff
+    );
+    transition: width 1.5s ease;
 }
 
 .remaining {
     text-align: center;
-    font-size: 18px;
+    font-size: clamp(14px, 2.5vw, 20px);
     font-weight: bold;
-    margin-top: 15px;
-    letter-spacing: 1px;
+    margin-top: 14px;
 }
 </style>
 </head>
 
 <body>
 
-<div class="widget">
+<div class="goal-container">
 
-    <div class="heading">
+    <div class="title">
         ROAD TO 500 SUBS
     </div>
 
     <div class="stats">
-        <span id="count">346 / 500</span>
-        <span id="percentage">69.2%</span>
+        <span id="count">-- / 500</span>
+        <span class="percentage" id="percentage">--%</span>
     </div>
 
-    <div class="track">
-        <div id="progress"></div>
+    <div class="progress-track">
+        <div class="progress-fill" id="progress"></div>
     </div>
 
     <div class="remaining" id="remaining">
-        154 SUBSCRIBERS TO GO
+        LOADING SUBSCRIBERS...
     </div>
 
 </div>
 
 <script>
+
 const goal = 500;
+let lastCount = null;
 
-function updateGoal(subscribers) {
-    const percent = (subscribers / goal) * 100;
+async function updateSubscribers() {
+    try {
+        const response = await fetch(
+            "./subscribers.json?t=" + Date.now(),
+            { cache: "no-store" }
+        );
 
-    document.getElementById("count").textContent =
-        subscribers + " / " + goal;
+        if (!response.ok) {
+            throw new Error("Unable to fetch subscribers");
+        }
 
-    document.getElementById("percentage").textContent =
-        percent.toFixed(1) + "%";
+        const data = await response.json();
+        const subscribers = Number(data.subscribers);
 
-    document.getElementById("progress").style.width =
-        Math.min(percent, 100) + "%";
+        if (
+            data.subscribers == null ||
+            !Number.isInteger(subscribers) ||
+            subscribers < 0
+        ) {
+            throw new Error("Invalid subscriber count");
+        }
 
-    document.getElementById("remaining").textContent =
-        subscribers >= goal
-        ? "GOAL ACHIEVED!"
-        : (goal - subscribers) + " SUBSCRIBERS TO GO";
+        const percentage = (subscribers / goal) * 100;
+        const remaining = Math.max(goal - subscribers, 0);
+
+        document.getElementById("count").textContent =
+            subscribers + " / " + goal;
+
+        document.getElementById("percentage").textContent =
+            percentage.toFixed(1) + "%";
+
+        document.getElementById("progress").style.width =
+            Math.min(percentage, 100) + "%";
+
+        document.getElementById("remaining").textContent =
+            remaining > 0
+                ? remaining + " SUBSCRIBERS TO GO"
+                : "GOAL ACHIEVED!";
+
+        lastCount = subscribers;
+
+    } catch (error) {
+        console.error("Subscriber update failed:", error);
+
+        document.getElementById("remaining").textContent =
+            lastCount === null
+                ? "WAITING FOR SUBSCRIBER DATA..."
+                : "LAST KNOWN COUNT - UPDATE PENDING";
+    }
 }
 
-updateGoal(346);
+updateSubscribers();
+
+setInterval(updateSubscribers, 30000);
+
 </script>
 
 </body>

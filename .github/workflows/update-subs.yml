@@ -1,0 +1,71 @@
+
+name: Update YouTube Subscribers
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: subscriber-update
+  cancel-in-progress: false
+
+jobs:
+  update-subs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch YouTube subscriber count
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          python3 <<'PY'
+          import os
+          import json
+          import urllib.request
+          import urllib.parse
+
+          params = urllib.parse.urlencode({
+              "part": "statistics",
+              "forHandle": "@Monowarrior",
+              "key": os.environ["YOUTUBE_API_KEY"]
+          })
+
+          url = "https://www.googleapis.com/youtube/v3/channels?" + params
+
+          try:
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  data = json.load(response)
+          except Exception:
+              raise SystemExit("YouTube API request failed.")
+
+          items = data.get("items", [])
+
+          if not items:
+              raise SystemExit("YouTube channel not found.")
+
+          count = int(items[0]["statistics"]["subscriberCount"])
+
+          with open("subscribers.json", "w") as file:
+              json.dump({"subscribers": count}, file)
+
+          print("Subscriber count:", count)
+          PY
+
+      - name: Save subscriber count
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add subscribers.json
+          if git diff --cached --quiet; then
+            echo "No subscriber changes."
+          else
+            git commit -m "Update subscriber count"
+            git push
+          fi

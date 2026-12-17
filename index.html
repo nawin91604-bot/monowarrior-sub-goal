@@ -118,7 +118,7 @@ let lastCount = null;
 async function updateSubscribers() {
     try {
         const response = await fetch(
-            "https://raw.githubusercontent.com/nawin91604-bot/monowarrior-sub-goal/main/subscribers.json?t=" + Date.now(),
+            "https://monowarrior-sub-goal.nawin91604.workers.dev/",
             { cache: "no-store" }
         );
 
@@ -168,7 +168,7 @@ async function updateSubscribers() {
 
 updateSubscribers();
 
-setInterval(updateSubscribers, 30000);
+setInterval(updateSubscribers, 15000);
 
 </script>
 
